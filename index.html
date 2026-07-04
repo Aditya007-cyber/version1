@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DPDP Consent &amp; Minor-Data Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#241E4E;
+    --indigo-2:#3B3178;
+    --lavender:#EEEBFA;
+    --coral:#FF6B4A;
+    --coral-dim:#FFD9CC;
+    --teal:#1FA0A0;
+    --teal-dim:#D6F0EE;
+    --ink:#2A2540;
+    --mute:#6B6489;
+    --bg:#F7F5FB;
+    --white:#FFFFFF;
+    --locked:#D9D5EC;
+    --line:#E7E3F5;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .app{
+    display:grid;
+    grid-template-columns: 280px 1fr;
+    min-height:100vh;
+  }
+  /* ---------- Rail ---------- */
+  .rail{
+    background:var(--indigo);
+    color:var(--white);
+    padding:28px 20px 20px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .rail-kicker{
+    font-family:'Manrope',sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    color:var(--coral);
+    margin-bottom:6px;
+  }
+  .rail-title{
+    font-family:'Manrope',sans-serif;
+    font-size:18px;
+    font-weight:800;
+    line-height:1.3;
+    margin-bottom:4px;
+  }
+  .rail-sub{
+    font-size:12px;
+    color:#B9B2E0;
+    margin-bottom:26px;
+    line-height:1.5;
+  }
+  .rail-group-label{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:#8B82C4;
+    margin:18px 0 8px;
+    text-transform:uppercase;
+  }
+  .rail-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-bottom:2px;
+    transition:background 0.15s ease;
+  }
+  .rail-item:hover{ background:rgba(255,255,255,0.06); }
+  .rail-item.active{ background:var(--coral); }
+  .rail-num{
+    font-family:'Manrope',sans-serif;
+    font-size:11px;
+    font-weight:700;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.14);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+  .rail-item.active .rail-num{ background:rgba(0,0,0,0.18); }
+  .rail-item-title{ font-size:13px; font-weight:600; line-height:1.35; }
+  .rail-item-sub{ font-size:10.5px; color:#B9B2E0; margin-top:1px; }
+  .rail-item.active .rail-item-sub{ color:rgba(255,255,255,0.85); }
+
+  /* ---------- Main stage ---------- */
+  .stage{
+    padding:36px 44px 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .stage-header{
+    width:100%;
+    max-width:1080px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:26px;
+    gap:24px;
+  }
+  .stage-header-left .epic-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    color:var(--coral);
+    background:var(--coral-dim);
+    padding:4px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .stage-header-left h1{
+    font-family:'Manrope',sans-serif;
+    font-size:24px;
+    font-weight:800;
+    margin:0 0 6px;
+    color:var(--indigo);
+  }
+  .stage-header-left p{
+    font-size:13.5px;
+    color:var(--mute);
+    max-width:520px;
+    line-height:1.5;
+    margin:0;
+  }
+  .req-pill{
+    font-family:'Manrope',sans-serif;
+    font-size:11px;
+    font-weight:700;
+    color:var(--indigo);
+    background:var(--lavender);
+    border:1px solid var(--line);
+    padding:6px 12px;
+    border-radius:10px;
+    white-space:nowrap;
+    margin-top:2px;
+  }
+
+  .content-row{
+    width:100%;
+    max-width:1080px;
+    display:grid;
+    grid-template-columns: 380px 1fr;
+    gap:40px;
+    align-items:flex-start;
+  }
+
+  /* ---------- Phone ---------- */
+  .phone-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .phone{
+    width:360px;
+    height:740px;
+    background:var(--white);
+    border-radius:42px;
+    border:10px solid var(--indigo);
+    box-shadow: 0 24px 60px -20px rgba(36,30,78,0.45);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:0; left:50%; transform:translateX(-50%);
+    width:130px; height:22px;
+    background:var(--indigo);
+    border-radius:0 0 14px 14px;
+    z-index:5;
+  }
+  .status-bar{
+    height:40px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .screen-body{
+    flex:1;
+    overflow-y:auto;
+    padding:0 20px 16px;
+  }
+  .screen-body::-webkit-scrollbar{ width:0px; }
+  .phone-nav{
+    flex-shrink:0;
+    padding:14px 20px 20px;
+    border-top:1px solid var(--line);
+    display:flex;
+    gap:10px;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    border:none;
+    border-radius:12px;
+    padding:12px 16px;
+    cursor:pointer;
+    flex:1;
+    transition:transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--indigo); color:var(--white); }
+  .btn-primary:hover{ background:var(--indigo-2); }
+  .btn-secondary{ background:var(--lavender); color:var(--indigo); flex:0 0 auto; padding:12px 18px; }
+  .btn-coral{ background:var(--coral); color:var(--white); }
+  .btn-full{ width:100%; }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  .caption-card{
+    margin-top:20px;
+    width:360px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px 18px;
+  }
+  .caption-card .label{
+    font-size:10.5px; font-weight:700; letter-spacing:1px; color:var(--teal);
+    text-transform:uppercase; margin-bottom:6px;
+  }
+  .caption-card p{ font-size:13px; color:var(--ink); line-height:1.55; margin:0; }
+
+  /* ---------- Right column: "Why this screen" ---------- */
+  .why-panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:28px 30px;
+  }
+  .why-panel h3{
+    font-family:'Manrope',sans-serif;
+    font-size:15px;
+    color:var(--indigo);
+    margin:0 0 14px;
+  }
+  .why-panel .req-row{
+    display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line);
+  }
+  .why-panel .req-row:last-child{ border-bottom:none; }
+  .why-panel .req-id{
+    font-family:'Manrope',sans-serif;
+    font-size:11px; font-weight:800; color:var(--indigo);
+    background:var(--lavender); padding:3px 8px; border-radius:7px;
+    flex-shrink:0; height:fit-content; margin-top:1px;
+  }
+  .why-panel .req-text{ font-size:13px; color:var(--ink); line-height:1.5; }
+  .why-panel .req-text b{ color:var(--indigo); }
+
+  .flow-diagram{
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .flow-diagram .label{
+    font-size:10.5px; font-weight:700; letter-spacing:1px; color:var(--mute);
+    text-transform:uppercase; margin-bottom:12px;
+  }
+  .flow-steps{ display:flex; flex-wrap:wrap; gap:6px; }
+  .flow-chip{
+    font-size:11.5px; font-weight:600; padding:6px 11px; border-radius:20px;
+    background:var(--bg); color:var(--mute); border:1px solid var(--line);
+  }
+  .flow-chip.current{ background:var(--indigo); color:var(--white); border-color:var(--indigo); }
+  .flow-chip.done{ background:var(--teal-dim); color:#0F6B6B; border-color:var(--teal-dim); }
+
+  /* ---------- Screen content elements ---------- */
+  .app-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 0 10px;
+    position:sticky; top:0; background:var(--white); z-index:2;
+  }
+  .app-header h2{ font-size:16px; font-weight:800; font-family:'Manrope',sans-serif; margin:0; color:var(--ink); }
+  .app-header .back-arrow{ font-size:18px; color:var(--mute); cursor:pointer; }
+  .badge-dot{ width:8px;height:8px;border-radius:50%; background:var(--coral); display:inline-block; }
+
+  .lock-banner{
+    background:linear-gradient(135deg, var(--indigo), var(--indigo-2));
+    color:var(--white);
+    border-radius:16px;
+    padding:18px;
+    margin:10px 0 16px;
+  }
+  .lock-banner .tag{ font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:#C9C3EA; margin-bottom:6px; }
+  .lock-banner h4{ font-size:15px; margin:0 0 6px; font-family:'Manrope',sans-serif; }
+  .lock-banner p{ font-size:12.5px; color:#D9D4F2; line-height:1.5; margin:0 0 12px; }
+  .lock-banner button{
+    background:var(--coral); color:white; border:none; border-radius:10px;
+    font-size:12.5px; font-weight:700; padding:9px 14px; cursor:pointer;
+  }
+
+  .feed-placeholder{
+    display:flex; flex-direction:column; gap:10px; opacity:0.55; filter:grayscale(0.3);
+  }
+  .feed-card{ height:64px; background:var(--lavender); border-radius:12px; }
+
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+  .field input, .field select{
+    width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line);
+    font-size:14px; font-family:'Inter',sans-serif; color:var(--ink); background:var(--white);
+  }
+  .field input:focus, .field select:focus{ outline:2px solid var(--indigo); border-color:var(--indigo); }
+  .hint{ font-size:11.5px; color:var(--mute); margin-top:6px; line-height:1.4; }
+
+  .verify-spinner{
+    width:64px; height:64px; margin:30px auto 18px;
+    border-radius:50%;
+    border:5px solid var(--lavender);
+    border-top-color:var(--indigo);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .center-copy{ text-align:center; padding:10px 6px; }
+  .center-copy h4{ font-family:'Manrope',sans-serif; font-size:16px; margin:0 0 8px; color:var(--ink); }
+  .center-copy p{ font-size:12.5px; color:var(--mute); line-height:1.5; margin:0; }
+
+  .purpose-card{
+    border:1.5px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;
+  }
+  .purpose-card.locked{ background:var(--bg); }
+  .purpose-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .purpose-title{ font-size:13.5px; font-weight:700; color:var(--ink); margin:0 0 4px; }
+  .purpose-desc{ font-size:11.8px; color:var(--mute); line-height:1.45; margin:0; }
+  .lock-note{ font-size:11px; color:var(--coral); font-weight:600; margin-top:8px; display:flex; gap:5px; align-items:center; }
+
+  .toggle{
+    position:relative; width:42px; height:24px; border-radius:14px; background:var(--locked);
+    cursor:pointer; flex-shrink:0; transition:background 0.15s;
+  }
+  .toggle.on{ background:var(--teal); }
+  .toggle.disabled{ cursor:not-allowed; opacity:0.6; }
+  .toggle-knob{
+    position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+    background:var(--white); transition:left 0.15s; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  }
+  .toggle.on .toggle-knob{ left:21px; }
+
+  .consent-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:13px 0; border-bottom:1px solid var(--line);
+  }
+  .consent-row:last-child{ border-bottom:none; }
+  .consent-row-title{ font-size:13.5px; font-weight:700; color:var(--ink); }
+  .consent-row-meta{ font-size:11px; color:var(--mute); margin-top:2px; }
+
+  .sla-card{
+    background:var(--lavender); border-radius:14px; padding:14px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .sla-card .sla-title{ font-size:13px; font-weight:700; color:var(--ink); }
+  .sla-card .sla-meta{ font-size:11px; color:var(--mute); margin-top:2px; }
+  .sla-chip{ font-size:11px; font-weight:700; color:var(--teal); background:var(--teal-dim); padding:4px 9px; border-radius:20px; white-space:nowrap; }
+
+  .link-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 2px; border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .link-row:last-child{ border-bottom:none; }
+  .link-row-title{ font-size:13.5px; font-weight:600; color:var(--ink); }
+  .link-row .chev{ color:var(--mute); }
+
+  .success-check{
+    width:56px;height:56px;border-radius:50%; background:var(--teal-dim); color:var(--teal);
+    display:flex; align-items:center; justify-content:center; font-size:26px; margin:26px auto 14px;
+  }
+
+  .avatar-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .avatar{ width:38px;height:38px;border-radius:50%; background:var(--indigo); color:white; display:flex;
+    align-items:center;justify-content:center; font-weight:700; font-size:13px; font-family:'Manrope',sans-serif; flex-shrink:0; }
+  .avatar.parent{ background:var(--teal); }
+
+  .chip-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .method-chip{
+    border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:600;
+    color:var(--ink); cursor:pointer; flex:1; text-align:center;
+  }
+  .method-chip.selected{ border-color:var(--indigo); background:var(--lavender); color:var(--indigo); }
+
+  .footnote{ font-size:11px; color:var(--mute); text-align:center; margin-top:10px; line-height:1.5; }
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(36,30,78,0.55); display:none;
+    align-items:center; justify-content:center; z-index:50;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal-box{
+    background:white; border-radius:18px; padding:26px; width:340px; max-width:90vw;
+  }
+  .modal-box h4{ font-family:'Manrope',sans-serif; margin:0 0 8px; color:var(--indigo); font-size:16px; }
+  .modal-box p{ font-size:13px; color:var(--mute); line-height:1.55; margin:0 0 16px; }
+  .modal-actions{ display:flex; gap:10px; }
+
+  @media (max-width: 980px){
+    .app{ grid-template-columns:1fr; }
+    .rail{ position:relative; height:auto; }
+    .content-row{ grid-template-columns:1fr; }
+    .phone-wrap{ margin:0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- RAIL -->
+  <div class="rail">
+    <div class="rail-kicker">CLICKABLE PROTOTYPE</div>
+    <div class="rail-title">DPDP Consent &amp; Minor-Data Handling</div>
+    <div class="rail-sub">Instagram India &middot; Ad personalisation consent + under-18 verifiable parental consent. Click any step below, or use Next inside the phone.</div>
+
+    <div class="rail-group-label">Teen device</div>
+    <div id="rail-list"></div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="epic-tag" id="epicTag">EPIC</div>
+        <h1 id="screenTitle">Title</h1>
+        <p id="screenDesc">Description</p>
+      </div>
+      <div class="req-pill" id="reqPill">FR-ID</div>
+    </div>
+
+    <div class="content-row">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span id="clock">9:41</span>
+            <span id="deviceTag">Teen device</span>
+          </div>
+          <div class="screen-body" id="screenBody"></div>
+          <div class="phone-nav" id="phoneNav"></div>
+        </div>
+      </div>
+
+      <div class="why-panel">
+        <h3>Why this screen exists</h3>
+        <div id="whyList"></div>
+        <div class="flow-diagram">
+          <div class="label">Flow so far</div>
+          <div class="flow-steps" id="flowSteps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  screenIndex: 0,
+  consents: { personalisation: false, analytics: true, crossapp: false, ads: false },
+  requestSubmitted: null,
+};
+
+/* ============================================================
+   SCREEN DEFINITIONS
+   ============================================================ */
+const SCREENS = [
+  {
+    id: "signup",
+    device: "Teen device",
+    epic: "EPIC 1 · AGE ASSURANCE",
+    title: "Signup — date of birth",
+    desc: "First moment age assurance can act on a signal, before any personalised experience is switched on.",
+    reqPill: "AA-1",
+    requirements: [
+      ["AA-1", "Combine self-declared DOB with behavioural signals to assign an age-confidence score at signup."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Create account</h2></div>
+      <p class="hint" style="margin-bottom:18px;">Step 2 of 2 &middot; Almost done</p>
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" value="Aditi Sharma" readonly />
+      </div>
+      <div class="field">
+        <label>Date of birth</label>
+        <input type="text" value="14 / 03 / 2010" readonly />
+        <div class="hint">We use this to give you the right experience and privacy protections for your age — not just to meet a minimum age.</div>
+      </div>
+      <div class="field">
+        <label>Mobile number</label>
+        <input type="text" value="+91 9•• ••• •189" readonly />
+      </div>
+    `,
+    nav: { next: "Create account" },
+  },
+  {
+    id: "verifying",
+    device: "Teen device",
+    epic: "EPIC 1 · AGE ASSURANCE",
+    title: "Checking age signals",
+    desc: "A behind-the-scenes step: the age-confidence score is calculated from the declared DOB plus account signals. No user data is shown here — it's a brief system pause.",
+    reqPill: "AA-1 / AA-2",
+    requirements: [
+      ["AA-1", "Every account gets an age-confidence score; scores update on defined trigger events."],
+      ["AA-2", "Low-confidence / flagged accounts are routed to a step-up experience before personalisation unlocks."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Setting up your account</h2></div>
+      <div class="center-copy" style="margin-top:40px;">
+        <div class="verify-spinner"></div>
+        <h4>Just a moment</h4>
+        <p>We're setting up an experience that's right for you.</p>
+      </div>
+    `,
+    nav: { next: "Continue", autoAdvanceMs: 1400 },
+  },
+  {
+    id: "restricted",
+    device: "Teen device",
+    epic: "EPIC 2 · VERIFIABLE PARENTAL CONSENT",
+    title: "Account flagged as under 18",
+    desc: "Core features stay available immediately. Personalisation and ads stay off until a parent completes verification — restriction happens by default, not by asking the teen to opt out.",
+    reqPill: "VPC-1",
+    requirements: [
+      ["VPC-1", "Under-18 accounts can't enable personalisation or ads until a linked parent completes verification; core safety features stay available."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Home</h2><span class="badge-dot"></span></div>
+      <div class="lock-banner">
+        <div class="tag">ACTION NEEDED</div>
+        <h4>Ask a parent to confirm your account</h4>
+        <p>Your account is set up for someone under 18. A parent or guardian needs to verify this once before we personalise your feed and ads.</p>
+        <button id="inviteBtn">Send request to a parent</button>
+      </div>
+      <div class="feed-placeholder">
+        <div class="feed-card"></div>
+        <div class="feed-card"></div>
+        <div class="feed-card"></div>
+      </div>
+      <p class="footnote">Posting, messaging and browsing already work — this only affects personalised recommendations and ads.</p>
+    `,
+    nav: { next: "Send request to a parent" },
+  },
+  {
+    id: "invite-sent",
+    device: "Teen device",
+    epic: "EPIC 2 · VERIFIABLE PARENTAL CONSENT",
+    title: "Request sent",
+    desc: "The teen's job in this flow ends here — everything from this point happens on the parent's device, which is the legally required decision-maker.",
+    reqPill: "VPC-1",
+    requirements: [
+      ["VPC-1", "A verification request is triggered to the nominated parent/guardian."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Home</h2></div>
+      <div class="success-check">&#10003;</div>
+      <div class="center-copy">
+        <h4>Request sent to Mom</h4>
+        <p>We've sent a secure link to the number ending in 4021. We'll let you know as soon as it's confirmed.</p>
+      </div>
+      <div class="lock-banner" style="margin-top:22px;">
+        <div class="tag">STILL LOCKED</div>
+        <h4>Personalisation &amp; ads</h4>
+        <p>These stay off until the request above is confirmed.</p>
+      </div>
+    `,
+    nav: { next: "Continue as parent →" },
+  },
+  {
+    id: "parent-landing",
+    device: "Parent device",
+    epic: "EPIC 2 · VERIFIABLE PARENTAL CONSENT",
+    title: "Parent opens the verification link",
+    desc: "This is the moment DPDP actually requires: a real, verifiable adult confirming — not a checkbox the teen could tick on their own.",
+    reqPill: "VPC-2",
+    requirements: [
+      ["VPC-2", "Verify the parent's identity via a government-recognised digital identity channel or verified-OTP-plus-ID check."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Confirm your child's account</h2></div>
+      <div class="avatar-row">
+        <div class="avatar">AS</div>
+        <div>
+          <div class="consent-row-title">Aditi Sharma</div>
+          <div class="consent-row-meta">Wants to confirm you as parent/guardian</div>
+        </div>
+      </div>
+      <p class="hint" style="margin-bottom:14px;">Before we can turn on personalised recommendations or ads for this account, we need to verify who you are — this is required under India's data protection law for accounts belonging to someone under 18.</p>
+      <div class="field">
+        <label>Choose a verification method</label>
+      </div>
+      <div class="chip-row">
+        <div class="method-chip selected" id="chipDigilocker">DigiLocker</div>
+        <div class="method-chip" id="chipOtp">OTP + ID</div>
+      </div>
+      <div class="hint">DigiLocker confirms your identity directly through a government-issued digital ID — we never see or store the document itself.</div>
+    `,
+    nav: { next: "Verify with DigiLocker" },
+  },
+  {
+    id: "parent-verified",
+    device: "Parent device",
+    epic: "EPIC 2 · VERIFIABLE PARENTAL CONSENT",
+    title: "Identity confirmed",
+    desc: "Verification is complete — this unlocks the itemised consent choice, which is a separate step from identity itself.",
+    reqPill: "VPC-2",
+    requirements: [
+      ["VPC-2", "Verification completes via a DPDP Rules–compliant method; result is logged."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Confirm your child's account</h2></div>
+      <div class="success-check">&#10003;</div>
+      <div class="center-copy">
+        <h4>Identity confirmed</h4>
+        <p>Thanks — we've verified you as Aditi's parent/guardian via DigiLocker. Next, choose what Aditi's account can use her data for.</p>
+      </div>
+    `,
+    nav: { next: "Review data choices" },
+  },
+  {
+    id: "consent-notice",
+    device: "Parent device",
+    epic: "EPIC 3 & 4 · CONSENT NOTICE + AD RESTRICTIONS",
+    title: "Itemised consent notice",
+    desc: "Each purpose is separate and explained in plain language. Ads and behavioural tracking are locked off — this isn't a toggle either of you can turn back on, because the law doesn't allow it for under-18 accounts.",
+    reqPill: "CN-1 / AD-1",
+    requirements: [
+      ["CN-1", "Standalone consent notice, separate from Terms of Service, itemised by purpose."],
+      ["AD-1", "Behavioural ad-targeting is excluded at the system level for verified under-18 accounts — not reversible via a setting."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Aditi's data choices</h2></div>
+      <div class="purpose-card">
+        <div class="purpose-top">
+          <div>
+            <p class="purpose-title">Personalised content</p>
+            <p class="purpose-desc">Use Aditi's activity to shape what shows up in her feed and Explore.</p>
+          </div>
+          <div class="toggle ${state.consents.personalisation ? 'on' : ''}" data-key="personalisation"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <div class="purpose-card">
+        <div class="purpose-top">
+          <div>
+            <p class="purpose-title">Product analytics</p>
+            <p class="purpose-desc">Help us understand crashes and usage so the app works reliably.</p>
+          </div>
+          <div class="toggle ${state.consents.analytics ? 'on' : ''}" data-key="analytics"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <div class="purpose-card">
+        <div class="purpose-top">
+          <div>
+            <p class="purpose-title">Sharing across linked apps</p>
+            <p class="purpose-desc">Share activity with other apps in the same family to sync settings.</p>
+          </div>
+          <div class="toggle ${state.consents.crossapp ? 'on' : ''}" data-key="crossapp"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <div class="purpose-card locked">
+        <div class="purpose-top">
+          <div>
+            <p class="purpose-title">Personalised &amp; behavioural ads</p>
+            <p class="purpose-desc">Show ads based on Aditi's activity and interests.</p>
+            <p class="lock-note">🔒 Off by law for accounts under 18</p>
+          </div>
+          <div class="toggle disabled"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <p class="footnote">You can change personalisation, analytics or sharing any time from Aditi's account settings.</p>
+    `,
+    nav: { next: "Save choices" },
+  },
+  {
+    id: "confirmed",
+    device: "Parent device",
+    epic: "EPIC 2 · VERIFIABLE PARENTAL CONSENT",
+    title: "Choices saved",
+    desc: "The consent decision is timestamped and recorded — this is the event that ultimately feeds the Consent Validity Rate metric.",
+    reqPill: "VPC-3",
+    requirements: [
+      ["VPC-3", "Parent's itemised decision is timestamped and recorded in the consent ledger."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Aditi's data choices</h2></div>
+      <div class="success-check">&#10003;</div>
+      <div class="center-copy">
+        <h4>Saved &middot; 4 Jul 2026, 10:42am</h4>
+        <p>Aditi's account now reflects these choices. She'll see her personalised feed unlock next time she opens the app — ads stay contextual only, as required for her age.</p>
+      </div>
+    `,
+    nav: { next: "See Aditi's dashboard →" },
+  },
+  {
+    id: "dashboard",
+    device: "Any device",
+    epic: "EPIC 5 · CONSENT & RIGHTS DASHBOARD",
+    title: "Consent & rights dashboard",
+    desc: "One surface for every purpose-level consent, with withdrawal exactly as easy as granting, plus self-service data rights requests.",
+    reqPill: "DB-1 / DB-2",
+    requirements: [
+      ["DB-1", "Every active purpose-level consent is visible with a timestamp, matching the consent ledger."],
+      ["DB-2", "Withdrawing any consent takes the same or fewer steps than granting it."],
+    ],
+    render: () => `
+      <div class="app-header"><h2>Privacy &amp; data</h2></div>
+      <p class="hint" style="margin-bottom:10px;">YOUR CONSENTS</p>
+      <div class="consent-row">
+        <div><div class="consent-row-title">Personalised content</div><div class="consent-row-meta">Granted 4 Jul 2026</div></div>
+        <div class="toggle ${state.consents.personalisation ? 'on' : ''}" data-key="personalisation"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="consent-row">
+        <div><div class="consent-row-title">Product analytics</div><div class="consent-row-meta">Granted 4 Jul 2026</div></div>
+        <div class="toggle ${state.consents.analytics ? 'on' : ''}" data-key="analytics"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="consent-row">
+        <div><div class="consent-row-title">Sharing across linked apps</div><div class="consent-row-meta">Declined 4 Jul 2026</div></div>
+        <div class="toggle ${state.consents.crossapp ? 'on' : ''}" data-key="crossapp"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="consent-row">
+        <div><div class="consent-row-title">Personalised &amp; behavioural ads</div><div class="consent-row-meta">🔒 Not available under 18</div></div>
+        <div class="toggle disabled"><div class="toggle-knob"></div></div>
+      </div>
+
+      <p class="hint" style="margin:18px 0 10px;">YOUR DATA RIGHTS</p>
+      <div class="link-row" id="rowAccess"><span class="link-row-title">Request a copy of your data</span><span class="chev">›</span></div>
+      <div class="link-row" id="rowCorrect"><span class="link-row-title">Correct something about your data</span><span class="chev">›</span></div>
+      <div class="link-row" id="rowErase"><span class="link-row-title">Delete your data</span><span class="chev">›</span></div>
+      <div class="link-row" id="rowGrievance"><span class="link-row-title">Report a privacy concern</span><span class="chev">›</span></div>
+
+      <div id="requestStatusArea"></div>
+    `,
+    nav: { next: "Restart prototype" },
+  },
+];
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function renderRail(){
+  const rail = document.getElementById("rail-list");
+  rail.innerHTML = "";
+  let lastDevice = null;
+  SCREENS.forEach((s, i) => {
+    if (s.device !== lastDevice) {
+      const label = document.createElement("div");
+      label.className = "rail-group-label";
+      label.textContent = s.device;
+      if (i !== 0) rail.appendChild(label);
+      lastDevice = s.device;
+    }
+    const item = document.createElement("div");
+    item.className = "rail-item" + (i === state.screenIndex ? " active" : "");
+    item.innerHTML = `<div class="rail-num">${i+1}</div><div><div class="rail-item-title">${s.title}</div><div class="rail-item-sub">${s.epic.replace(/^EPIC \d+ · /,'').replace(/^EPIC \d+ & \d+ · /,'')}</div></div>`;
+    item.onclick = () => goTo(i);
+    rail.appendChild(item);
+  });
+}
+
+function renderStage(){
+  const s = SCREENS[state.screenIndex];
+  document.getElementById("epicTag").textContent = s.epic;
+  document.getElementById("screenTitle").textContent = s.title;
+  document.getElementById("screenDesc").textContent = s.desc;
+  document.getElementById("reqPill").textContent = s.reqPill;
+  document.getElementById("deviceTag").textContent = s.device;
+
+  document.getElementById("screenBody").innerHTML = s.render();
+
+  const navEl = document.getElementById("phoneNav");
+  navEl.innerHTML = "";
+  if (state.screenIndex > 0) {
+    const back = document.createElement("button");
+    back.className = "btn btn-secondary";
+    back.textContent = "Back";
+    back.onclick = () => goTo(state.screenIndex - 1);
+    navEl.appendChild(back);
+  }
+  const next = document.createElement("button");
+  next.className = "btn btn-primary btn-full";
+  next.textContent = s.nav.next;
+  next.onclick = () => {
+    if (s.id === "dashboard") { restart(); return; }
+    goTo(state.screenIndex + 1);
+  };
+  navEl.appendChild(next);
+
+  const whyList = document.getElementById("whyList");
+  whyList.innerHTML = s.requirements.map(r => `
+    <div class="req-row">
+      <div class="req-id">${r[0]}</div>
+      <div class="req-text">${r[1]}</div>
+    </div>
+  `).join("");
+
+  const flowSteps = document.getElementById("flowSteps");
+  flowSteps.innerHTML = SCREENS.map((sc, i) => `
+    <div class="flow-chip ${i === state.screenIndex ? 'current' : (i < state.screenIndex ? 'done' : '')}">${i+1}. ${sc.title}</div>
+  `).join("");
+
+  attachScreenHandlers(s);
+
+  if (s.nav.autoAdvanceMs) {
+    clearTimeout(window.__autoTimer);
+    window.__autoTimer = setTimeout(() => {
+      if (SCREENS[state.screenIndex].id === s.id) goTo(state.screenIndex + 1);
+    }, s.nav.autoAdvanceMs);
+  }
+}
+
+function attachScreenHandlers(s){
+  document.querySelectorAll(".toggle[data-key]").forEach(t => {
+    t.onclick = () => {
+      const key = t.getAttribute("data-key");
+      state.consents[key] = !state.consents[key];
+      renderStage();
+    };
+  });
+
+  if (s.id === "restricted") {
+    const btn = document.getElementById("inviteBtn");
+    if (btn) btn.onclick = () => goTo(state.screenIndex + 1);
+  }
+
+  if (s.id === "parent-landing") {
+    const dl = document.getElementById("chipDigilocker");
+    const otp = document.getElementById("chipOtp");
+    if (dl && otp) {
+      dl.onclick = () => { dl.classList.add("selected"); otp.classList.remove("selected"); };
+      otp.onclick = () => { otp.classList.add("selected"); dl.classList.remove("selected"); };
+    }
+  }
+
+  if (s.id === "dashboard") {
+    const map = {
+      rowAccess: ["Request a copy of your data", "We'll compile everything linked to this account and send a download link within 30 days.", "SLA: 30 days"],
+      rowCorrect: ["Correct something about your data", "Tell us what's inaccurate and we'll fix it and confirm back to you.", "SLA: within 90 days, as required by law"],
+      rowErase: ["Delete your data", "This permanently removes your data where we're not required to keep it for safety or legal reasons.", "SLA: 30 days, with confirmation once complete"],
+      rowGrievance: ["Report a privacy concern", "Your message goes directly to our grievance officer for this region.", "SLA: acknowledged in 24 hours, resolved well inside 90 days"],
+    };
+    Object.keys(map).forEach(id => {
+      const row = document.getElementById(id);
+      if (row) row.onclick = () => openModal(map[id][0], map[id][1], map[id][2]);
+    });
+  }
+}
+
+function openModal(title, body, sla){
+  const box = document.getElementById("modalBox");
+  box.innerHTML = `
+    <h4>${title}</h4>
+    <p>${body}</p>
+    <div class="sla-card" style="margin-bottom:18px;">
+      <div><div class="sla-title">Status</div><div class="sla-meta">${sla}</div></div>
+      <div class="sla-chip">On track</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSubmit">Submit request</button>
+    </div>
+  `;
+  document.getElementById("modalOverlay").classList.add("show");
+  document.getElementById("modalCancel").onclick = closeModal;
+  document.getElementById("modalSubmit").onclick = () => {
+    closeModal();
+    const area = document.getElementById("requestStatusArea");
+    if (area) {
+      area.innerHTML = `<div class="sla-card" style="margin-top:14px;"><div><div class="sla-title">${title} — submitted</div><div class="sla-meta">${sla}</div></div><div class="sla-chip">Submitted</div></div>`;
+    }
+  };
+}
+function closeModal(){ document.getElementById("modalOverlay").classList.remove("show"); }
+
+function goTo(i){
+  state.screenIndex = Math.max(0, Math.min(SCREENS.length - 1, i));
+  renderRail();
+  renderStage();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function restart(){
+  state.screenIndex = 0;
+  state.consents = { personalisation: false, analytics: true, crossapp: false, ads: false };
+  goTo(0);
+}
+
+renderRail();
+renderStage();
+</script>
+</body>
+</html>
